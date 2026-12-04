@@ -1,10 +1,14 @@
 import { NextResponse } from 'next/server';
+import { erLukket, lukketSvar } from '@/lib/lukket';
 import { queries } from '@/lib/db';
 import { verificerTurnstile, klientIp } from '@/lib/turnstile';
 import { tilladt } from '@/lib/ratelimit';
 import { underretNyKommentar } from '@/lib/notifikationer';
 
 export async function POST(req: Request) {
+  // P83: lukket for skrivning efter LUKKET_FRA.
+  if (erLukket()) return lukketSvar();
+
   const body = await req.json().catch(() => null);
   if (!body) return NextResponse.json({ error: 'Ugyldig anmodning' }, { status: 400 });
 

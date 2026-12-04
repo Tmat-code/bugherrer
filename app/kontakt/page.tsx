@@ -1,5 +1,10 @@
+import LukketKort from '@/components/LukketKort';
+import { erLukket, garageBase } from '@/lib/lukket';
 import type { Metadata } from 'next';
 import KontaktForm from '@/components/KontaktForm';
+
+// P83: lukningen afgøres pr. kald.
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Kontakt',
@@ -7,6 +12,17 @@ export const metadata: Metadata = {
 };
 
 export default function KontaktSide() {
+  // P83: kontaktformularen er lukket - henvendelser går til garagen.
+  if (erLukket()) {
+    return (
+      <LukketKort
+        titel="Kontaktformularen er lukket"
+        tekst="Bugherrer er lukket. Skriv i stedet via kontaktsiden på Zeekr Garage."
+        knapTekst="Til kontakt på Zeekr Garage →"
+        knapHref={`${garageBase()}/kontakt`}
+      />
+    );
+  }
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
       <h1 className="text-2xl font-black text-asfalt-900">

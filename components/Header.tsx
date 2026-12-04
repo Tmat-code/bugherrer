@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { SITE } from '@/lib/config';
+import { garageFeedbackUrl } from '@/lib/garage-links';
 
-export default function Header() {
+export default function Header({ lukket = false, garage = '' }: { lukket?: boolean; garage?: string }) {
   return (
     <header className="sticky top-0 z-40 border-b-4 border-hjelm-500 bg-asfalt-900 text-white">
       <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
@@ -18,9 +19,16 @@ export default function Header() {
           <Link href="/tjekliste" className="rounded px-3 py-1.5 hover:bg-asfalt-700">
             📋 Tjekliste
           </Link>
-          <Link href="/opret" className="btn-primary !py-1.5 !px-3 text-sm">
-            + Meld ind
-          </Link>
+          {lukket ? (
+            // P83: lukket for nye meldinger - knappen peger videre til garagen.
+            <a href={garageFeedbackUrl(garage)} className="btn-primary !py-1.5 !px-3 text-sm">
+              Meld på garagen →
+            </a>
+          ) : (
+            <Link href="/opret" className="btn-primary !py-1.5 !px-3 text-sm">
+              + Meld ind
+            </Link>
+          )}
         </nav>
       </div>
     </header>

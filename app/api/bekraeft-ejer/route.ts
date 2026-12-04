@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { erLukket, lukketSvar } from '@/lib/lukket';
 import { queries } from '@/lib/db';
 import { getVoteToken, setVoteTokenCookie } from '@/lib/voteToken';
 import { ZEEKR_VARIANTER, BEKRAEFT_TAERSKEL } from '@/lib/config';
@@ -14,6 +15,9 @@ const BEKR_VINDUE = 10 * 60 * 1000;
 // Kraever at browseren allerede har stemt paa fejlen (der skal findes en stemmer_log-raekke).
 // Gemmer KUN variant-navnet — ingen VIN, intet personhenfoerbart.
 export async function POST(req: Request) {
+  // P83: lukket for skrivning efter LUKKET_FRA.
+  if (erLukket()) return lukketSvar();
+
   const ip = klientIp(req);
   if (!tilladt(`bekraeft:${ip}`, BEKR_MAKS, BEKR_VINDUE)) {
     return NextResponse.json(

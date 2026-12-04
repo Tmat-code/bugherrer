@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { erLukket, lukketSvar } from '@/lib/lukket';
 import crypto from 'node:crypto';
 import { queries } from '@/lib/db';
 import { byggBekraeftMail } from '@/lib/notifikationer';
@@ -15,6 +16,9 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // tilmelding og lægger en bekræft-mail i køen. Først når bekræft-linket er klikket,
 // får adressen notifikationer. Det beskytter mod at tilmelde andres adresser.
 export async function POST(req: Request) {
+  // P83: lukket for skrivning efter LUKKET_FRA.
+  if (erLukket()) return lukketSvar();
+
   const body = await req.json().catch(() => null);
   if (!body) return NextResponse.json({ error: 'Ugyldig anmodning' }, { status: 400 });
 

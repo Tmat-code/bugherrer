@@ -6,6 +6,9 @@ import Footer from '@/components/Footer';
 import SprogHint from '@/components/SprogHint';
 import UnderOpbygning from '@/components/UnderOpbygning';
 import { SITE } from '@/lib/config';
+import LukketBanner from '@/components/LukketBanner';
+import { erLukket, garageBase } from '@/lib/lukket';
+import { unstable_noStore as noStore } from 'next/cache';
 
 const BESKRIVELSE =
   'Fællesskabsdrevet, uafhængigt fejl-board hvor Zeekr 7GT-ejere kan samle og stemme på softwarefejl ("bugherrer") og sende dem videre til producenten.';
@@ -43,14 +46,22 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // P83: lukningen afgøres ved HVERT kald (ingen statisk side må fryse "åben"-tilstanden),
+  // så siden lukker af sig selv på LUKKET_FRA uden deploy.
+  noStore();
+  const lukket = erLukket();
+  const garage = garageBase();
+
   // "Under opbygning"-bjaelken er taendt som standard; slaa fra med UNDER_OPBYGNING=0.
-  const visUnderOpbygning = process.env.UNDER_OPBYGNING !== '0';
+  // Efter lukningen vises den ikke (siden bygges ikke længere).
+  const visUnderOpbygning = !lukket && process.env.UNDER_OPBYGNING !== '0';
 
   return (
     <html lang="da">
       <body className="flex min-h-screen flex-col">
         <SprogHint />
-        <Header />
+        <Header lukket={lukket} garage={garage} />
+        {lukket && <LukketBanner garage={garage} />}
         {visUnderOpbygning && <UnderOpbygning />}
         <main className="flex-1">{children}</main>
         <Footer />

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { erLukket, lukketSvar } from '@/lib/lukket';
 import { afgivStemme, queries } from '@/lib/db';
 import { getVoteToken, setVoteTokenCookie } from '@/lib/voteToken';
 import { klientIp } from '@/lib/turnstile';
@@ -10,6 +11,9 @@ const STEM_MAKS = 60;
 const STEM_VINDUE = 10 * 60 * 1000;
 
 export async function POST(req: Request) {
+  // P83: lukket for skrivning efter LUKKET_FRA.
+  if (erLukket()) return lukketSvar();
+
   const ip = klientIp(req);
   if (!tilladt(`stem:${ip}`, STEM_MAKS, STEM_VINDUE)) {
     return NextResponse.json(

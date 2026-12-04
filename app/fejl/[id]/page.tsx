@@ -8,6 +8,8 @@ import StatusTag from '@/components/StatusTag';
 import UpvoteKnap from '@/components/UpvoteKnap';
 import FoelgKnap from '@/components/FoelgKnap';
 import Kommentarspor from '@/components/Kommentarspor';
+import { erLukket, garageBase } from '@/lib/lukket';
+import { garageMeldingUrl } from '@/lib/garage-links';
 
 export const dynamic = 'force-dynamic';
 
@@ -50,6 +52,8 @@ export default function FejlDetalje({ params }: { params: { id: string } }) {
   if (!fejl) notFound();
 
   const kommentarer = queries.kommentarerForFejl.all(id);
+  const lukket = erLukket();
+  const garageLink = garageMeldingUrl(garageBase(), id);
   const bilBekraeftet = queries.antalEjerBekraeftet.get(id)!.n;
   const status = beregnStatus({
     loest_dato: fejl.loest_dato,
@@ -121,6 +125,19 @@ export default function FejlDetalje({ params }: { params: { id: string } }) {
           <p className="mt-2 whitespace-pre-wrap text-asfalt-800">{fejl.beskrivelse}</p>
         </div>
 
+        {/* P83: lukket - stem, følg og kommentér videre på samme melding på garagen. */}
+        {lukket ? (
+          <div className="kort mt-6 flex flex-col gap-3 border-hjelm-500 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-asfalt-700">
+              <span className="font-bold text-asfalt-900">Oplever du også dette?</span> Bugherrer er
+              lukket. Meldingen er flyttet med til Zeekr Garage - stem, følg og kommentér videre dér.
+            </p>
+            <a href={garageLink} className="btn-primary shrink-0 self-start sm:self-center">
+              Videre til garagen →
+            </a>
+          </div>
+        ) : (
+        <>
         {/* Upvote */}
         <div className="mt-6">
           <UpvoteKnap
@@ -133,6 +150,8 @@ export default function FejlDetalje({ params }: { params: { id: string } }) {
 
         {/* Følg tråden (mail-notifikationer) */}
         <FoelgKnap fejlId={fejl.id} type={fejl.type === 'oenske' ? 'oenske' : 'fejl'} />
+        </>
+        )}
 
         {/* Kommentarer */}
         <Kommentarspor
@@ -141,6 +160,8 @@ export default function FejlDetalje({ params }: { params: { id: string } }) {
           loesningId={fejl.loesning_kommentar_id}
           erAdmin={erLoggetInd()}
           erLoest={!!fejl.loest_dato}
+          lukket={lukket}
+          garageLink={garageLink}
         />
       </article>
     </div>

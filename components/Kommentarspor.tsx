@@ -12,12 +12,17 @@ export default function Kommentarspor({
   loesningId,
   erAdmin,
   erLoest,
+  lukket = false,
+  garageLink = '',
 }: {
   fejlId: number;
   kommentarer: Kommentar[];
   loesningId: number | null;
   erAdmin: boolean;
   erLoest: boolean;
+  // P83: efter lukningen ingen ny kommentar / løsning (kun admin), men et link til garagen.
+  lukket?: boolean;
+  garageLink?: string;
 }) {
   const router = useRouter();
   const [navn, setNavn] = useState('');
@@ -269,7 +274,7 @@ export default function Kommentarspor({
               <>
                 <p className="mt-1 whitespace-pre-wrap text-asfalt-700">{k.tekst}</p>
                 <div className="mt-2 flex items-center gap-3">
-                  {(!loesning || erAdmin) && (
+                  {(erAdmin || (!lukket && !loesning)) && (
                     <button
                       onClick={() => saetLoesning(k.id)}
                       disabled={loesningTravl}
@@ -297,7 +302,7 @@ export default function Kommentarspor({
       </ul>
 
       {/* Løst-notits: tråden holdes bevidst åben, saa regressioner kan meldes. */}
-      {erLoest && (
+      {erLoest && !lukket && (
         <div className="mt-5 rounded-md border-2 border-graes bg-green-50 p-4 text-sm text-asfalt-700">
           <span className="font-bold">✅ Denne bugherre er markeret som løst.</span>{' '}
           Er fejlen vendt tilbage — fx efter en softwareopdatering? Så skriv endelig
@@ -305,7 +310,15 @@ export default function Kommentarspor({
         </div>
       )}
 
-      {/* Ny kommentar */}
+      {/* Ny kommentar (P83: efter lukningen et link til samme melding på garagen) */}
+      {lukket ? (
+        <div className="kort mt-5 p-5 text-sm text-asfalt-700">
+          <span aria-hidden>🔒</span> Byggemødet er lukket for nye kommentarer.{' '}
+          <a href={garageLink} className="font-bold text-hjelm-700 hover:underline">
+            Skriv videre på samme melding på Zeekr Garage →
+          </a>
+        </div>
+      ) : (
       <form onSubmit={submit} className="kort mt-5 space-y-3 p-5">
         <div>
           <label htmlFor="k-navn" className="label">Navn (valgfrit)</label>
@@ -352,6 +365,7 @@ export default function Kommentarspor({
           </button>
         </div>
       </form>
+      )}
     </section>
   );
 }

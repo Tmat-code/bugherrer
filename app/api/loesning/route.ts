@@ -3,6 +3,7 @@ import { queries } from '@/lib/db';
 import { erLoggetInd } from '@/lib/auth';
 import { klientIp } from '@/lib/turnstile';
 import { tilladt } from '@/lib/ratelimit';
+import { erLukket, lukketSvar } from '@/lib/lukket';
 
 // POST /api/loesning  { fejlId, kommentarId }
 // - kommentarId = tal  -> markér den kommentar som løsning
@@ -21,6 +22,9 @@ export async function POST(req: Request) {
 
   const fejlId = Number(body.fejlId);
   const admin = erLoggetInd();
+
+  // P83: efter lukningen kan kun admin ændre en løsning.
+  if (erLukket() && !admin) return lukketSvar();
 
   const fejl = queries.fejlById.get(fejlId);
   if (!fejl) return NextResponse.json({ error: 'Bugherren findes ikke' }, { status: 404 });

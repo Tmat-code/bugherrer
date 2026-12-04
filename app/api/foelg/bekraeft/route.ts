@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { queries } from '@/lib/db';
 import { basisUrl } from '@/lib/notifikationer';
+import { erLukket } from '@/lib/lukket';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +16,14 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: Request) {
   const token = new URL(req.url).searchParams.get('token') || '';
   const tilmelding = token ? queries.findTilmeldingVedToken.get(token) : null;
+
+  // P83: efter lukningen aktiveres ingen nye følg-tilmeldinger (der kommer ikke flere
+  // svar). Brugeren sendes til tråden, hvor banneret peger videre til garagen.
+  if (erLukket()) {
+    return NextResponse.redirect(
+      tilmelding ? `${basisUrl()}/fejl/${tilmelding.fejl_id}` : `${basisUrl()}/`
+    );
+  }
 
   if (!tilmelding) {
     return NextResponse.redirect(`${basisUrl()}/?foelg=ugyldig`);

@@ -9,6 +9,7 @@ import { relativTid } from '@/lib/tid';
 import { hentSete, gemSete, hentMine, type SeteSvar } from '@/lib/svar-set';
 import { ZEEKR_VARIANTER, MELDINGSTYPER, beregnStatus } from '@/lib/config';
 import StatusTag from '@/components/StatusTag';
+import { garageMeldingUrl, garageFeedbackUrl } from '@/lib/garage-links';
 
 type Sortering = 'stemmer' | 'nyeste' | 'aktivitet';
 type TypeFilter = 'alle' | 'fejl' | 'oenske';
@@ -20,9 +21,14 @@ function mType(t: string | undefined) {
 export default function FejlListe({
   fejl,
   startFilter = 'alle',
+  lukket = false,
+  garage = '',
 }: {
   fejl: FejlMedSvar[];
   startFilter?: TypeFilter;
+  // P83: efter lukningen bliver "Mig med" til et link til samme melding på garagen.
+  lukket?: boolean;
+  garage?: string;
 }) {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<Sortering>('stemmer');
@@ -271,9 +277,15 @@ export default function FejlListe({
               <p className="mt-1 text-sm text-asfalt-500">
                 Fandt du ikke din fejl eller dit ønske? Så er det måske en helt ny en.
               </p>
-              <Link href={`/opret?q=${encodeURIComponent(query)}`} className="btn-primary mt-4">
-                Meld ind
-              </Link>
+              {lukket ? (
+                <a href={garageFeedbackUrl(garage)} className="btn-primary mt-4">
+                  Meld på Zeekr Garage →
+                </a>
+              ) : (
+                <Link href={`/opret?q=${encodeURIComponent(query)}`} className="btn-primary mt-4">
+                  Meld ind
+                </Link>
+              )}
             </>
           )}
         </div>
@@ -283,7 +295,22 @@ export default function FejlListe({
           {slutliste.map((f) => (
             <li key={f.id} className="kort relative flex flex-col gap-3 p-5">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              {/* Upvote */}
+              {/* Upvote (P83: efter lukningen et link til samme melding på garagen) */}
+              {lukket ? (
+                <a
+                  href={garageMeldingUrl(garage, f.id)}
+                  aria-label={`Stem videre på Zeekr Garage: ${f.titel}`}
+                  className="flex shrink-0 flex-col items-center justify-center rounded-lg border-2 border-asfalt-200 bg-white px-4 py-2 font-black text-asfalt-800 transition-colors hover:border-hjelm-500 hover:bg-hjelm-50"
+                >
+                  <span className="text-xl leading-tight">{f.stemmer}</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wide text-asfalt-400">
+                    stemmer
+                  </span>
+                  <span className="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-hjelm-700">
+                    Stem på garagen →
+                  </span>
+                </a>
+              ) : (
               <button
                 onClick={() => upvote(f.id)}
                 disabled={harStemt[f.id]}
@@ -300,6 +327,7 @@ export default function FejlListe({
                   {harStemt[f.id] ? 'Stemt!' : 'Mig med'}
                 </span>
               </button>
+              )}
 
               {/* Indhold */}
               <div className="min-w-0 flex-1">

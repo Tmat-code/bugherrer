@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { queries } from '@/lib/db';
 import { BEKRAEFT_TAERSKEL } from '@/lib/config';
 import FejlListe from '@/components/FejlListe';
+import { erLukket, garageBase } from '@/lib/lukket';
+import { garageFeedbackUrl } from '@/lib/garage-links';
 
 // Altid frisk fra databasen (ingen statisk caching af listen).
 export const dynamic = 'force-dynamic';
@@ -14,6 +16,9 @@ export default function Forside({
   const fejl = queries.alleFejlMedSvar.all();
   const startFilter =
     searchParams?.type === 'oenske' ? 'oenske' : searchParams?.type === 'fejl' ? 'fejl' : 'alle';
+
+  const lukket = erLukket();
+  const garage = garageBase();
 
   const stats = queries.forsideStats.get({ taerskel: BEKRAEFT_TAERSKEL })!;
   const beskedTekst = queries.hentMeta.get('forside_besked')?.vaerdi ?? '';
@@ -37,12 +42,35 @@ export default function Forside({
             <span className="text-hjelm-400">Bugherrer</span>
             <span className="ml-2" aria-hidden>🛠️</span>
           </h1>
+          {lukket ? (
+            <p className="mt-3 max-w-2xl text-asfalt-200">
+              Det uafhængige board for <strong className="text-white">Zeekr 7GT</strong>-ejere er nu
+              et arkiv. Alle meldinger, stemmer og kommentarer er flyttet med over på{' '}
+              <strong className="text-white">Zeekr Garage</strong>, hvor vi fortsætter - for alle
+              Zeekr-modeller i Norden.
+            </p>
+          ) : (
           <p className="mt-3 max-w-2xl text-asfalt-200">
             Det uafhængige board for <strong className="text-white">Zeekr 7GT</strong>-ejere.
             Her samler vi de <em>&quot;bugherrer&quot;</em> (ja, det er sådan bil-appen oversætter{' '}
             <span className="font-mono text-hjelm-300">bugs</span> 😅) vi oplever — <strong className="text-white">og dine ønsker til ny funktionalitet</strong>.
             Vi stemmer dem op, bekræfter dem sammen, og sender de vigtigste videre til producenten.
           </p>
+          )}
+          {lukket ? (
+            // P83: lukket - én knap videre til garagen + "se listen" (arkivet kan stadig læses).
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a href={garageFeedbackUrl(garage)} className="btn-primary">
+                Meld og stem videre på Zeekr Garage →
+              </a>
+              <a
+                href="#listen"
+                className="btn border-2 border-asfalt-600 px-4 py-2 text-white hover:bg-asfalt-700"
+              >
+                Se arkivet ↓
+              </a>
+            </div>
+          ) : (
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-stretch">
             {/* Fejl-par */}
             <div className="flex flex-wrap gap-3">
@@ -76,6 +104,7 @@ export default function Forside({
               </Link>
             </div>
           </div>
+          )}
         </div>
         <div className="h-3 w-full bg-advarselsstriber" aria-hidden />
       </section>
@@ -105,7 +134,8 @@ export default function Forside({
         ))}
       </div>
 
-      {/* Info-striber */}
+      {/* Info-striber (ikke efter lukningen - de beskriver at melde og stemme her) */}
+      {!lukket && (
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
         {[
           { ikon: '🔍', titel: 'Søg først', tekst: 'Findes din fejl allerede? Giv den en stemme.' },
@@ -121,10 +151,11 @@ export default function Forside({
           </div>
         ))}
       </div>
+      )}
 
       {/* Listen */}
       <section id="listen" className="mt-10 scroll-mt-20">
-        <FejlListe fejl={fejl} startFilter={startFilter} />
+        <FejlListe fejl={fejl} startFilter={startFilter} lukket={lukket} garage={garage} />
       </section>
     </div>
   );

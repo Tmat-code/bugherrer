@@ -4,6 +4,21 @@ Løbende status-log. Opdateres ved hver ændring.
 
 ---
 
+## 2026-12-04 - P83: skrivebeskyttet fra 31-12, automatisk (BYGGET, ikke pushet endnu)
+
+Bugherrer lukker for al skrivning fra besøgende på `LUKKET_FRA` (env; standard
+2026-12-31 00.00 dansk tid) og bliver stående som arkiv. Det sker af sig selv - ingen
+deploy. Hele beskrivelsen står i garagens HANDOVER under "## P83" (repo Tmat-code/zeekr-garage).
+
+- `lib/lukket.ts`: `erLukket()`, `garageBase()` (`GARAGE_URL`, standard https://zeekr-garage.dk), `lukketSvar()` (403).
+- Server: meld, stem, bekræft bil, kommentér, løsning (undtagen admin), følg, kontakt, tilmeld afvises. Afmeld + admin virker.
+- UI: banner (kun dansk) under headeren, knapper -> "videre til garagen" (`/fra-bugherrer/<id>` på garagen), lukket-kort på /opret /kontakt /tilmeld.
+- Layoutet kalder `noStore()`, så ingen side caches i "åben"-tilstand.
+- Test: sæt `LUKKET_FRA` i Coolify til en dato i fortiden -> Redeploy -> tjek -> fjern den igen -> Redeploy.
+- Tilbagerulning: Coolify -> `84bf90d`.
+
+---
+
 ## 2026-11-25 — Instant-mail til formanden ved ny henvendelse (via Resend-udbakke)
 
 **Problem:** Kontaktformularen (`/api/kontakt`) gemte kun henvendelsen i DB — ingen

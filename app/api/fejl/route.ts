@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { erLukket, lukketSvar } from '@/lib/lukket';
 import { db, queries } from '@/lib/db';
 import { findLignende } from '@/lib/search';
 import { BILMODELLER, KUN_EN_MODEL, STANDARD_BILMODEL, erGyldigType } from '@/lib/config';
@@ -16,6 +17,9 @@ export async function GET(req: Request) {
 
 // POST /api/fejl  -> opretter en ny bygherre (fejl)
 export async function POST(req: Request) {
+  // P83: lukket for skrivning efter LUKKET_FRA.
+  if (erLukket()) return lukketSvar();
+
   const body = await req.json().catch(() => null);
   if (!body) {
     return NextResponse.json({ error: 'Ugyldig anmodning' }, { status: 400 });

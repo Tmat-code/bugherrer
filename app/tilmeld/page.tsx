@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { queries } from '@/lib/db';
 import TilmeldForm from '@/components/TilmeldForm';
+import LukketKort from '@/components/LukketKort';
+import { erLukket, garageBase } from '@/lib/lukket';
+import { garageFeedbackUrl } from '@/lib/garage-links';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +18,17 @@ export default function TilmeldSide({
 }: {
   searchParams?: { token?: string };
 }) {
+  // P83: ingen nye adgange efter lukningen.
+  if (erLukket()) {
+    return (
+      <LukketKort
+        titel="Bugherrer er lukket"
+        tekst="Der oprettes ikke længere nye adgange til bugherrer. Siden står som arkiv."
+        knapTekst="Til Zeekr Garage →"
+        knapHref={garageFeedbackUrl(garageBase())}
+      />
+    );
+  }
   const token = searchParams?.token || '';
   const inv = token ? queries.findAabenInvitation.get(token) : null;
 

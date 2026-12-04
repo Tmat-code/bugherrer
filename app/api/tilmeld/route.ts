@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { erLukket, lukketSvar } from '@/lib/lukket';
 import { queries } from '@/lib/db';
 import { hashAdgangsKode, startSession } from '@/lib/auth';
 import { klientIp } from '@/lib/turnstile';
@@ -8,6 +9,9 @@ import { tilladt } from '@/lib/ratelimit';
 // En inviteret person vælger selv sit kodeord via invitations-linket. Opretter en
 // admin_adgange-række, bruger invitationen op, og logger personen direkte ind.
 export async function POST(req: Request) {
+  // P83: lukket for skrivning efter LUKKET_FRA.
+  if (erLukket()) return lukketSvar();
+
   const ip = klientIp(req);
   if (!tilladt(`tilmeld:${ip}`, 15, 15 * 60 * 1000)) {
     return NextResponse.json({ error: 'For mange forsøg. Vent lidt og prøv igen.' }, { status: 429 });
