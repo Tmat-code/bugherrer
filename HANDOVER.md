@@ -4,7 +4,7 @@ Løbende status-log. Opdateres ved hver ændring.
 
 ---
 
-## 2026-12-04 - P83: skrivebeskyttet fra 31-12, automatisk (BYGGET, ikke pushet endnu)
+## 2026-12-04/05 - P83: skrivebeskyttet fra 31-12, automatisk (LIVE, verificeret 5-12)
 
 Bugherrer lukker for al skrivning fra besøgende på `LUKKET_FRA` (env; standard
 2026-12-31 00.00 dansk tid) og bliver stående som arkiv. Det sker af sig selv - ingen
@@ -16,6 +16,7 @@ deploy. Hele beskrivelsen står i garagens HANDOVER under "## P83" (repo Tmat-co
 - Layoutet kalder `noStore()`, så ingen side caches i "åben"-tilstand.
 - Test: sæt `LUKKET_FRA` i Coolify til en dato i fortiden -> Redeploy -> tjek -> fjern den igen -> Redeploy.
 - Tilbagerulning: Coolify -> `84bf90d`.
+- Live-test 5-12: `LUKKET_FRA=2026-12-01` sat i Coolify + redeploy -> alt lukket som ventet (desktop + mobil) -> variablen slettet igen (også preview-kopien) + redeploy -> åben igen.
 
 ---
 
