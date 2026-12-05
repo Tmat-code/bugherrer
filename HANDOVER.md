@@ -4,6 +4,22 @@ Løbende status-log. Opdateres ved hver ændring.
 
 ---
 
+## 2026-12-05 - P84: fast kopi + appen slukkes 15-1-2027 (BYGGET, live-test i gang)
+
+Bugherrer bliver en fast kopi på Cloudflare Pages, så appen kan slukkes og frigøre RAM på
+Pixa. Hele beskrivelsen står i garagens HANDOVER under "## P84" (repo Tmat-code/zeekr-garage).
+
+- `/api/admin/arkiv` (kun admin, knappen "🗄️ Arkiv-kopi (zip)" i admin): henter appens egne
+  offentlige sider internt og giver en zip (HTML pr. side, `/_next/static`, public/, 404.html,
+  robots.txt, sitemap.xml, tjeklistens PDF + `_redirects`, `kopi.json` med tidspunkt).
+- De interne kald bærer en hemmelighed, som kun findes i processens hukommelse
+  (`ARKIV_HEMMELIGHED` i `lib/lukket.ts`); med den vises siden altid LUKKET og uden
+  "Formandens login"-linket - også før 31-12. Ingen udefra kan udløse det.
+- Søgning, filtre og "Vis flere" virker i kopien (de kører i browseren).
+- `relativTid(dato, nu)`: forsiden regner første visning fra serverens tidspunkt
+  (`serverNu`) og skifter så til browserens ur - ellers React-fejl i den gamle kopi.
+- Tilbagerulning: Coolify -> `cb93346`.
+
 ## 2026-12-04/05 - P83: skrivebeskyttet fra 31-12, automatisk (LIVE, verificeret 5-12)
 
 Bugherrer lukker for al skrivning fra besøgende på `LUKKET_FRA` (env; standard

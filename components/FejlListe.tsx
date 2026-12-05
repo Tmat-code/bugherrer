@@ -23,13 +23,20 @@ export default function FejlListe({
   startFilter = 'alle',
   lukket = false,
   garage = '',
+  serverNu,
 }: {
   fejl: FejlMedSvar[];
   startFilter?: TypeFilter;
   // P83: efter lukningen bliver "Mig med" til et link til samme melding på garagen.
   lukket?: boolean;
   garage?: string;
+  // P84: tidspunktet siden blev lavet på serveren. Første visning regner relativ tid fra
+  // det (ens på server og i browser), derefter skiftes til browserens ur. I den faste kopi
+  // er siden lavet længe før den vises, så "for X siden" ellers ville stå forkert.
+  serverNu?: number;
 }) {
+  const [nu, setNu] = useState<number>(serverNu ?? Date.now());
+  useEffect(() => setNu(Date.now()), []);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<Sortering>('stemmer');
   const [typeFilter, setTypeFilter] = useState<TypeFilter>(startFilter);
@@ -356,7 +363,7 @@ export default function FejlListe({
                     });
                     return st === 'Sendt til Zeekr' || st === 'Løst!' ? <StatusTag status={st} /> : null;
                   })()}
-                  <span className="text-asfalt-400">· 🕑 {relativTid(f.oprettet)}</span>
+                  <span className="text-asfalt-400">· 🕑 {relativTid(f.oprettet, nu)}</span>
                   {(() => {
                     const antal = f.antal_kommentarer;
                     const nye = sete ? antal - (sete[f.id] ?? 0) : 0;

@@ -12,6 +12,8 @@
 // virker også stadig (at slippe for mails skal altid kunne lade sig gøre).
 
 import { NextResponse } from 'next/server';
+import { headers } from 'next/headers';
+import crypto from 'node:crypto';
 
 const STANDARD_LUKKET_FRA = '2026-12-31T00:00:00+01:00';
 
@@ -22,7 +24,27 @@ export function lukketFra(): Date {
 }
 
 export function erLukket(nu: Date = new Date()): boolean {
+  if (erArkivKald()) return true;
   return nu.getTime() >= lukketFra().getTime();
+}
+
+// P84 (garagens backlog): arkiv-kopien. /api/admin/arkiv henter appens egne sider internt
+// og lægger dem i en zip, der lægges på Cloudflare Pages. Disse interne kald bærer en
+// hemmelighed, som kun findes i processens hukommelse (ny ved hver opstart, kan ikke
+// gættes udefra). Har et kald den, vises siden altid som LUKKET - så en kopi taget før
+// 31-12 ser ud som efter lukningen. Ingen andre kan udløse det.
+const g = globalThis as unknown as { __bugherrerArkiv?: string };
+export const ARKIV_HEMMELIGHED: string = (g.__bugherrerArkiv ??= crypto
+  .randomBytes(24)
+  .toString('hex'));
+export const ARKIV_HEADER = 'x-bugherrer-arkiv';
+
+export function erArkivKald(): boolean {
+  try {
+    return headers().get(ARKIV_HEADER) === ARKIV_HEMMELIGHED;
+  } catch {
+    return false; // uden for et request (fx build)
+  }
 }
 
 // Garagens adresse. Kan overstyres med GARAGE_URL (fx til test), ellers den rigtige.

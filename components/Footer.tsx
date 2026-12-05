@@ -1,7 +1,10 @@
 import Link from 'next/link';
 import { DISCLAIMER, SITE } from '@/lib/config';
+import { erArkivKald } from '@/lib/lukket';
 
 export default function Footer() {
+  // I den faste kopi (P84) findes der intet login - linket udelades.
+  const arkiv = erArkivKald();
   return (
     <footer className="mt-16 border-t-4 border-dashed border-hjelm-500 bg-asfalt-900 text-asfalt-200">
       <div className="mx-auto max-w-5xl px-4 py-8">
@@ -22,9 +25,11 @@ export default function Footer() {
             <Link href="/kontakt" className="hover:text-hjelm-400">
               Kontakt
             </Link>
-            <Link href="/admin" className="inline-flex items-center gap-1 hover:text-hjelm-400">
-              🔐 Formandens login
-            </Link>
+            {!arkiv && (
+              <Link href="/admin" className="inline-flex items-center gap-1 hover:text-hjelm-400">
+                🔐 Formandens login
+              </Link>
+            )}
           </div>
         </div>
       </div>

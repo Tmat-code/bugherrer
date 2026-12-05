@@ -373,7 +373,10 @@ export default function AdminDashboard({
         </div>
         <div className="flex items-center gap-2">
           {erAdmin && (
+            <>
             <a href="/admin/statistik" className="btn-ghost text-sm">📈 Aktivitet</a>
+            <a href="/api/admin/arkiv" className="btn-ghost text-sm" title="Fast kopi af siden til Cloudflare Pages (P84)">🗄️ Arkiv-kopi (zip)</a>
+            </>
           )}
           <button onClick={logUd} className="btn-ghost text-sm">Log ud</button>
         </div>

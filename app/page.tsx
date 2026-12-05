@@ -155,7 +155,7 @@ export default function Forside({
 
       {/* Listen */}
       <section id="listen" className="mt-10 scroll-mt-20">
-        <FejlListe fejl={fejl} startFilter={startFilter} lukket={lukket} garage={garage} />
+        <FejlListe fejl={fejl} startFilter={startFilter} lukket={lukket} garage={garage} serverNu={Date.now()} />
       </section>
     </div>
   );

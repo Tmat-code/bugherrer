@@ -2,10 +2,11 @@
 // SQLite gemmer tidsstempler som UTC uden zone-marker ("2026-10-23 19:25:21"),
 // saa vi tilfoejer 'Z' naar vi parser, for at faa den korrekte forskel.
 
-export function relativTid(sqliteDato: string): string {
+// `nu` kan gives med, så server og browser regner fra samme tidspunkt (P84: den faste kopi).
+export function relativTid(sqliteDato: string, nu: number = Date.now()): string {
   const then = new Date(sqliteDato.replace(' ', 'T') + 'Z').getTime();
   if (Number.isNaN(then)) return '';
-  const diffMs = Date.now() - then;
+  const diffMs = nu - then;
   const sek = Math.floor(diffMs / 1000);
   const min = Math.floor(sek / 60);
   const timer = Math.floor(min / 60);
