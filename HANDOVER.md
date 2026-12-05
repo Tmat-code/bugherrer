@@ -4,7 +4,7 @@ Løbende status-log. Opdateres ved hver ændring.
 
 ---
 
-## 2026-12-05 - P84: fast kopi + appen slukkes 15-1-2027 (BYGGET, live-test i gang)
+## 2026-12-05 - P84: fast kopi + appen slukkes 15-1-2027 (BYGGET + live-verificeret 5-12; endelig kopi 1-14 januar = P84b)
 
 Bugherrer bliver en fast kopi på Cloudflare Pages, så appen kan slukkes og frigøre RAM på
 Pixa. Hele beskrivelsen står i garagens HANDOVER under "## P84" (repo Tmat-code/zeekr-garage).
@@ -18,6 +18,7 @@ Pixa. Hele beskrivelsen står i garagens HANDOVER under "## P84" (repo Tmat-code
 - Søgning, filtre og "Vis flere" virker i kopien (de kører i browseren).
 - `relativTid(dato, nu)`: forsiden regner første visning fra serverens tidspunkt
   (`serverNu`) og skifter så til browserens ur - ellers React-fejl i den gamle kopi.
+- Live 5-12: zip'en lagt på Pages `bugherrer-arkiv`, Worker `bugherrer-kopi` på `bugherrer.dk/*`; appen stoppet ca. 5 min -> kopien tog over (alle 34 meldinger, søg/filtre) -> startet igen. n8n slukker appen 15-1-2027 kl. 03.40, kun hvis kopien er taget efter 31-12.
 - Tilbagerulning: Coolify -> `cb93346`.
 
 ## 2026-12-04/05 - P83: skrivebeskyttet fra 31-12, automatisk (LIVE, verificeret 5-12)
