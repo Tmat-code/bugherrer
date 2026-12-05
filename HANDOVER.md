@@ -4,6 +4,13 @@ Løbende status-log. Opdateres ved hver ændring.
 
 ---
 
+## 2026-12-05 - "Under opbygning"-bjælken fjernet
+
+Torben 5-12: ingen grund til at skrive "under opbygning", når siden lukker. Bjælken
+(`components/UnderOpbygning.tsx`) er slettet, og layoutet viser den ikke længere - heller ikke
+før 31-12. `UNDER_OPBYGNING` i Coolify bruges ikke mere (kan slettes). Ren kode.
+Tilbagerulning: Coolify -> `9521577`.
+
 ## 2026-12-05 - P84: fast kopi + appen slukkes 15-1-2027 (BYGGET + live-verificeret 5-12; endelig kopi 1-14 januar = P84b)
 
 Bugherrer bliver en fast kopi på Cloudflare Pages, så appen kan slukkes og frigøre RAM på

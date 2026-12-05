@@ -4,7 +4,6 @@ import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import SprogHint from '@/components/SprogHint';
-import UnderOpbygning from '@/components/UnderOpbygning';
 import { SITE } from '@/lib/config';
 import LukketBanner from '@/components/LukketBanner';
 import { erLukket, garageBase } from '@/lib/lukket';
@@ -52,9 +51,7 @@ export default function RootLayout({
   const lukket = erLukket();
   const garage = garageBase();
 
-  // "Under opbygning"-bjaelken er taendt som standard; slaa fra med UNDER_OPBYGNING=0.
-  // Efter lukningen vises den ikke (siden bygges ikke længere).
-  const visUnderOpbygning = !lukket && process.env.UNDER_OPBYGNING !== '0';
+  // "Under opbygning"-bjælken er fjernet 5-12-2026: siden lukker 31-12 og bygges ikke længere.
 
   return (
     <html lang="da">
@@ -62,7 +59,6 @@ export default function RootLayout({
         <SprogHint />
         <Header lukket={lukket} garage={garage} />
         {lukket && <LukketBanner garage={garage} />}
-        {visUnderOpbygning && <UnderOpbygning />}
         <main className="flex-1">{children}</main>
         <Footer />
         {/* Cloudflare Turnstile — loades kun hvis værnet er sat op (site-key findes). */}
